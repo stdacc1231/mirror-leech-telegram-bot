@@ -15,11 +15,15 @@ class Config:
     BOT_TOKEN = ""
     BUZZHEAVIER_ACCOUNT_ID = ""
     GOFILE_API_KEY = ""
+    VIKINGFILE_USER_HASH = ""
+    VIKINGFILE_PATH = ""
+    VIKINGFILE_PATH_PUBLIC_SHARE = ""
     CMD_SUFFIX = ""
     CLONE_DUMP_CHATS = ""
     DATABASE_URL = ""
     DATABASE_NAME = "mltb"
     DEFAULT_UPLOAD = "rc"
+    DDL_UPLOAD = "gf"
     EQUAL_SPLITS = False
     EXCLUDED_EXTENSIONS = ""
     INCLUDED_EXTENSIONS = ""
@@ -157,8 +161,23 @@ class Config:
         if isinstance(converted_value, str):
             converted_value = converted_value.strip()
 
-        if attr == "DEFAULT_UPLOAD" and converted_value not in {"gd", "bh", "gf"}:
+        if attr == "DEFAULT_UPLOAD" and converted_value not in {
+            "gd",
+            "bh",
+            "gf",
+            "vf",
+            "vikingfile",
+            "ddl",
+        }:
             return "rc"
+
+        if attr == "DDL_UPLOAD" and converted_value not in {
+            "bh",
+            "gf",
+            "vf",
+            "vikingfile",
+        }:
+            return "gf"
 
         if attr in {
             "BASE_URL",

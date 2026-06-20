@@ -101,6 +101,7 @@ class TaskConfig:
         self.is_torbox = False
         self.is_buzzheavier = False
         self.is_gofile = False
+        self.is_vikingfile = False
         self.equal_splits = False
         self.user_transmission = False
         self.hybrid_leech = False
@@ -277,22 +278,35 @@ class TaskConfig:
         default_upload = (
             self.user_dict.get("DEFAULT_UPLOAD", "") or Config.DEFAULT_UPLOAD
         )
-        if default_upload == "bh" or self.up_dest == "bh":
+        ddl_upload = self.user_dict.get("DDL_UPLOAD", "") or Config.DDL_UPLOAD
+        upload_target = self.up_dest or default_upload
+        if upload_target == "ddl":
+            upload_target = ddl_upload
+        if upload_target == "bh":
             self.is_buzzheavier = True
-        elif default_upload == "gf" or self.up_dest == "gf":
+        elif upload_target == "gf":
             self.is_gofile = True
+        elif upload_target in {"vf", "vikingfile"}:
+            self.is_vikingfile = True
 
         self.files_links = self.user_dict.get("FILES_LINKS", False) or (
             Config.FILES_LINKS if "FILES_LINKS" not in self.user_dict else False
         )
 
-        if not self.is_leech and not self.is_buzzheavier and not self.is_gofile:
+        if (
+            not self.is_leech
+            and not self.is_buzzheavier
+            and not self.is_gofile
+            and not self.is_vikingfile
+        ):
             self.stop_duplicate = (
                 self.user_dict.get("STOP_DUPLICATE")
                 or "STOP_DUPLICATE" not in self.user_dict
                 and Config.STOP_DUPLICATE
             )
-            if (not self.up_dest and default_upload == "rc") or self.up_dest == "rc":
+            if (
+                not self.up_dest and default_upload in {"rc", "ddl"}
+            ) or self.up_dest == "rc":
                 self.up_dest = self.user_dict.get("RCLONE_PATH") or Config.RCLONE_PATH
             elif (not self.up_dest and default_upload == "gd") or self.up_dest == "gd":
                 self.up_dest = self.user_dict.get("GDRIVE_ID") or Config.GDRIVE_ID
@@ -351,7 +365,7 @@ class TaskConfig:
                     self.link
                 ) != self.get_config_path(self.up_dest):
                     raise ValueError("You must use the same config to clone!")
-        elif not self.is_buzzheavier and not self.is_gofile:
+        elif not self.is_buzzheavier and not self.is_gofile and not self.is_vikingfile:
             self.up_dest = (
                 self.up_dest
                 or self.user_dict.get("LEECH_DUMP_CHAT")
